@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Network Battle</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    margin-top: 50px;
+    background: rgba(0,0,0,0.6);
+    padding: 30px;
+    border-radius: 20px;
+    width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+#question {
+    margin: 20px 0;
+}
+
+input {
+    padding: 12px;
+    width: 80%;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    background: #00c6ff;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0072ff;
+}
+
+#timer {
+    font-size: 18px;
+    margin: 10px;
+}
+
+#menu button {
+    display: block;
+    margin: 10px auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="menu">
+    <h1>🌐 Network Battle</h1>
+    <button onclick="startQuiz()">🧠 Викторина</button>
+    <button onclick="startGuess()">🎯 Угадай термин</button>
+</div>
+
+<div class="container" id="game" style="display:none;">
+    <div id="team"></div>
+    <div id="timer"></div>
+    <h2 id="question"></h2>
+
+    <input type="text" id="answer" placeholder="Жауап...">
+    <br>
+    <button onclick="checkAnswer()">Жауап беру</button>
+</div>
+
+<script>
+let questions = [
+    {q: "OSI неше деңгей?", a: "7"},
+    {q: "Router не істейді?", a: "маршрутизация"},
+    {q: "MAC адрес не үшін?", a: "идентификация"},
+    {q: "IP адрес деген не?", a: "адрес"},
+    {q: "Switch не істейді?", a: "коммутация"},
+    {q: "DNS не істейді?", a: "атау"}
+];
+
+let terms = [
+    {q: "Интернеттегі атауларды IP-ға аударады", a: "dns"},
+    {q: "Желі құрылғыларын қосады", a: "switch"},
+    {q: "Желілерді байланыстырады", a: "router"}
+];
+
+let current = 0;
+let team = 1;
+let score1 = 0;
+let score2 = 0;
+let time = 10;
+let timer;
+let mode = "quiz";
+
+function startQuiz() {
+    mode = "quiz";
+    startGame();
+}
+
+function startGuess() {
+    mode = "guess";
+    startGame();
+}
+
+function startGame() {
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    current = 0;
+    team = 1;
+    score1 = 0;
+    score2 = 0;
+
+    loadQuestion();
+}
+
+function loadQuestion() {
+    let data = mode === "quiz" ? questions : terms;
+
+    if (current >= data.length) {
+        endGame();
+        return;
+    }
+
+    document.getElementById("question").innerText = data[current].q;
+    document.getElementById("team").innerText = "Команда: " + team;
+    document.getElementById("answer").value = "";
+
+    time = 10;
+    startTimer();
+}
+
+function startTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => {
+        document.getElementById("timer").innerText = "Уақыт: " + time;
+        time--;
+        if (time < 0) {
+            clearInterval(timer);
+            alert("Уақыт бітті!");
+            nextTurn();
+        }
+    }, 1000);
+}
+
+function checkAnswer() {
+    let data = mode === "quiz" ? questions : terms;
+    let user = document.getElementById("answer").value.toLowerCase();
+    let correct = data[current].a;
+
+    if (user === correct) {
+        alert("Дұрыс!");
+        if (team === 1) score1++;
+        else score2++;
+    } else {
+        alert("Қате! Дұрыс жауап: " + correct);
+    }
+
+    nextTurn();
+}
+
+function nextTurn() {
+    current++;
+    team = team === 1 ? 2 : 1;
+    loadQuestion();
+}
+
+function endGame() {
+    let result = `1-команда: ${score1}
+2-команда: ${score2}\n`;
+
+    if (score1 > score2) result += "1-команда жеңді!";
+    else if (score2 > score1) result += "2-команда жеңді!";
+    else result += "Тең!";
+
+    alert(result);
+    location.reload();
+}
+</script>
+
+</body>
+</html>
